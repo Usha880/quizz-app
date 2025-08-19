@@ -15,7 +15,6 @@ function QuizContainer() {
   const [error, setError] = useState(null);
   const [quizStarted, setQuizStarted] = useState(false);
   const [timeRemaining, setTimeRemaining] = useState(30);
-  const [showCorrectAnswers, setShowCorrectAnswers] = useState(false);
 
   useEffect(() => {
     let timer;
@@ -45,7 +44,10 @@ function QuizContainer() {
       const data = await response.json();
       const formattedQuestions = data.results.map((q) => ({
         text: decodeHTML(q.question),
-        options: q.incorrect_answers.map(decodeHTML).concat(decodeHTML(q.correct_answer)).sort(() => Math.random() - 0.5),
+        options: q.incorrect_answers
+          .map(decodeHTML)
+          .concat(decodeHTML(q.correct_answer))
+          .sort(() => Math.random() - 0.5),
         correctAnswer: decodeHTML(q.correct_answer),
       }));
       setQuestions(formattedQuestions);
@@ -99,7 +101,6 @@ function QuizContainer() {
     setCurrentQuestionIndex(0);
     setUserAnswers([]);
     setTimeRemaining(30);
-    setShowCorrectAnswers(false);
   };
 
   if (loading) {
@@ -116,24 +117,13 @@ function QuizContainer() {
 
   if (quizCompleted) {
     return (
-      <div>
-        <ScoreDisplay score={calculateScore()} total={questions.length} />
-        <button onClick={() => setShowCorrectAnswers(!showCorrectAnswers)}>
-          {showCorrectAnswers ? 'Hide' : 'Show'} Correct Answers
-        </button>
-        {showCorrectAnswers && (
-          <div>
-            {questions.map((q, index) => (
-              <div key={index}>
-                <p>{q.text}</p>
-                <p>Your answer: {userAnswers[index] || 'Not answered'}</p>
-                <p>Correct answer: {q.correctAnswer}</p>
-              </div>
-            ))}
-          </div>
-        )}
-        <button onClick={handleRestartQuiz}>Restart Quiz</button>
-      </div>
+      <ScoreDisplay
+        score={calculateScore()}
+        total={questions.length}
+        questions={questions}
+        userAnswers={userAnswers}
+        onRestart={handleRestartQuiz}
+      />
     );
   }
 
